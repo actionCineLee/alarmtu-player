@@ -21,6 +21,7 @@
   (function () {
     var params = new URLSearchParams(location.search);
     var videoId = (params.get("v") || "").slice(0, 20);
+    var start = parseInt(params.get("s") || "0", 10) || 0;
     var origin = location.origin;
 
     if (!videoId) {
@@ -36,6 +37,7 @@
       + "&enablejsapi=1"
       + "&origin=" + encodeURIComponent(origin)
       + "&widget_referrer=" + encodeURIComponent(origin);
+    if (start > 0) src += "&start=" + start;
 
     var iframe = document.createElement("iframe");
     iframe.src = src;
