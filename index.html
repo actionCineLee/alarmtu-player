@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Alarmtu Player</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+  #player, iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  .msg { color: #fff; font-family: -apple-system, sans-serif; padding: 24px; }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script>
+  // Alarmtu: 저장된 유튜브 영상을 공식 임베드로 스트리밍 재생.
+  // 이 페이지는 실제 https 출처(GitHub Pages)에서 서빙되므로,
+  // 유튜브 iframe 요청에 정상 Referer가 실려 WKWebView 오류 152/153을 회피한다.
+  // (영상 다운로드/추출 없음 — 공식 IFrame 임베드만 사용)
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var videoId = (params.get("v") || "").slice(0, 20);
+    var origin = location.origin;
+
+    if (!videoId) {
+      document.body.innerHTML = '<p class="msg">영상 ID가 없습니다.</p>';
+      return;
+    }
+
+    var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId)
+      + "?autoplay=1"
+      + "&playsinline=1"
+      + "&rel=0"
+      + "&modestbranding=1"
+      + "&enablejsapi=1"
+      + "&origin=" + encodeURIComponent(origin)
+      + "&widget_referrer=" + encodeURIComponent(origin);
+
+    var iframe = document.createElement("iframe");
+    iframe.src = src;
+    iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    document.getElementById("player").appendChild(iframe);
+  })();
+</script>
+</body>
+</html>
